@@ -1,0 +1,15 @@
+# C#/.NET
+## OS-generated files
+[Tt]humbs.db
+*.DS_Store
+
+## Visual Studio
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+.vs/
+
+## Build results
+[Bb]in/
+[Oo]bj/
