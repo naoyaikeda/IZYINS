@@ -96,47 +96,14 @@ namespace iZYINS
 
             op.addfix256 = new uint[256];
 
+            List<string> fileArgs = new List<string>();
+
             for (int i = 0; i < args.Length; i++)
             {
-                if (i == 0)
+                if (args[i].StartsWith("-"))
                 {
-                    if (args[i][0] == '-')
-                    {
-                        s = "error : option " + i.ToString();
-                        Console.WriteLine(s);
-                        return;
-                    }
-                    if (File.Exists(args[i]) == false)
-                    {
-                        Console.WriteLine("error : There is no source file.");
-                        return;
-                    }
-                    else
-                    {
-                        lSrcBitmap = args[i];
-                    }
-                    continue;
-                }
+                    if (args[i].Length < 3) continue;
 
-                if ((i == 1) && (args[i][0] != '-'))
-                {
-                    if (args[i][0] == '-')
-                    {
-                        s = "error : option " + i.ToString();
-                        Console.WriteLine(s);
-                        return;
-                    }
-                    else
-                    {
-                        lDestBitmap = args[i];
-                    }
-                    continue;
-                }
-
-                if (args[i].Length < 3) continue;
-
-                if (args[i][0] == '-')
-                {
                     switch (args[i][1])
                     {
                         case 'Q':
@@ -242,6 +209,36 @@ namespace iZYINS
                             continue;
                     }
                 }
+                else
+                {
+                    fileArgs.Add(args[i]);
+                }
+            }
+
+            if (fileArgs.Count > 0)
+            {
+                if (File.Exists(fileArgs[0]) == false)
+                {
+                    Console.WriteLine("error : There is no source file.");
+                    return;
+                }
+                else
+                {
+                    lSrcBitmap = fileArgs[0];
+                }
+            }
+            else
+            {
+                // If we have processed args but found no files, check if we should show error.
+                // Some options like -Q1 (license) might have already returned.
+                // If we are here, it means we need a source file.
+                Console.WriteLine("error : There is no source file.");
+                return;
+            }
+
+            if (fileArgs.Count > 1)
+            {
+                lDestBitmap = fileArgs[1];
             }
 
 
