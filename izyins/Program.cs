@@ -51,6 +51,27 @@ namespace iZYINS
             return false;
         }
 
+        static void ShowHelp()
+        {
+            Console.WriteLine("usage: iZYINS [options] <source> [destination]");
+            Console.WriteLine("options:");
+            Console.WriteLine(" -Q1         : Show License");
+            Console.WriteLine(" -T1         : Benchmark mode");
+            Console.WriteLine(" -P<num>     : Palette size (2-256)");
+            Console.WriteLine(" -D<mode>    : Dither mode (0-4)");
+            Console.WriteLine(" -L<level>   : Dither level (0-10)");
+            Console.WriteLine(" -Y<level>   : YB level (0-20)");
+            Console.WriteLine(" -C<level>   : CR level (0-20)");
+            Console.WriteLine(" -G<level>   : GM level (0-20)");
+            Console.WriteLine(" -O<level>   : Out level (0-8)");
+            Console.WriteLine(" -I<level>   : In level (5-8)");
+            Console.WriteLine(" -A<level>   : Add palette alpha (0-4)");
+            Console.WriteLine(" -R<0/1>     : Overwrite destination (0=No, 1=Yes)");
+            Console.WriteLine(" -F<file>    : Fixed palette file");
+            Console.WriteLine(" -H<file>    : Add palette file");
+            Console.WriteLine(" -h, -?, --help : Show this help");
+        }
+
         static void Main(string[] args)
         {
 
@@ -66,6 +87,7 @@ namespace iZYINS
             if (args.Length < 1)
             {
                 Console.WriteLine(s);
+                ShowHelp();
                 return;
             }
 
@@ -96,47 +118,20 @@ namespace iZYINS
 
             op.addfix256 = new uint[256];
 
+            List<string> fileArgs = new List<string>();
+
             for (int i = 0; i < args.Length; i++)
             {
-                if (i == 0)
+                if (args[i].StartsWith("-"))
                 {
-                    if (args[i][0] == '-')
+                    if (args[i] == "-?" || args[i] == "-h" || args[i] == "--help")
                     {
-                        s = "error : option " + i.ToString();
-                        Console.WriteLine(s);
+                        ShowHelp();
                         return;
                     }
-                    if (File.Exists(args[i]) == false)
-                    {
-                        Console.WriteLine("error : There is no source file.");
-                        return;
-                    }
-                    else
-                    {
-                        lSrcBitmap = args[i];
-                    }
-                    continue;
-                }
 
-                if ((i == 1) && (args[i][0] != '-'))
-                {
-                    if (args[i][0] == '-')
-                    {
-                        s = "error : option " + i.ToString();
-                        Console.WriteLine(s);
-                        return;
-                    }
-                    else
-                    {
-                        lDestBitmap = args[i];
-                    }
-                    continue;
-                }
+                    if (args[i].Length < 3) continue;
 
-                if (args[i].Length < 3) continue;
-
-                if (args[i][0] == '-')
-                {
                     switch (args[i][1])
                     {
                         case 'Q':
@@ -242,6 +237,36 @@ namespace iZYINS
                             continue;
                     }
                 }
+                else
+                {
+                    fileArgs.Add(args[i]);
+                }
+            }
+
+            if (fileArgs.Count > 0)
+            {
+                if (File.Exists(fileArgs[0]) == false)
+                {
+                    Console.WriteLine("error : There is no source file.");
+                    return;
+                }
+                else
+                {
+                    lSrcBitmap = fileArgs[0];
+                }
+            }
+            else
+            {
+                // If we have processed args but found no files, check if we should show error.
+                // Some options like -Q1 (license) might have already returned.
+                // If we are here, it means we need a source file.
+                Console.WriteLine("error : There is no source file.");
+                return;
+            }
+
+            if (fileArgs.Count > 1)
+            {
+                lDestBitmap = fileArgs[1];
             }
 
 
